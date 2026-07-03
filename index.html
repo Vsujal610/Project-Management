@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AURA - Premium SaaS Workspace</title>
+  
+  <!-- Outfits typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Global Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- LOADING SPINNER LAYOUT -->
+  <div id="global-spinner" class="spinner-overlay" style="display: none;">
+    <div class="loader-spinner"></div>
+  </div>
+
+  <!-- ================= MAIN APP LAYOUT ================= -->
+  <div id="app-layout" class="app-layout">
+    
+    <!-- SIDEBAR -->
+    <aside id="app-sidebar" class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo"><i class="fa-solid fa-cube"></i></div>
+          <span class="brand-name">AURA</span>
+        </div>
+        <button id="sidebar-close-btn" class="mobile-only sidebar-toggle-btn">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-user-card" id="sidebar-profile-card">
+        <div class="user-avatar" id="sidebar-avatar">SV</div>
+        <div class="user-info">
+          <h4 id="sidebar-username">Sujal Verma</h4>
+          <span id="sidebar-userrole" class="badge badge-admin">Admin</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-item active" data-page="dashboard">
+          <i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span>
+        </a>
+        <a href="#tasks" class="nav-item" data-page="tasks">
+          <i class="fa-solid fa-list-check"></i> <span>Kanban Board</span>
+        </a>
+        <a href="#calendar" class="nav-item" data-page="calendar">
+          <i class="fa-regular fa-calendar-days"></i> <span>Calendar Timeline</span>
+        </a>
+        <a href="#reports" class="nav-item" data-page="reports">
+          <i class="fa-solid fa-file-invoice"></i> <span>Reports & Exports</span>
+        </a>
+        <a href="#users" class="nav-item" id="nav-item-users" data-page="users">
+          <i class="fa-solid fa-users"></i> <span>Workspace Directory</span>
+        </a>
+        <a href="#settings" class="nav-item" data-page="settings">
+          <i class="fa-solid fa-sliders"></i> <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="theme-toggle-sidebar" class="sidebar-btn theme-toggle-btn">
+          <i class="fa-regular fa-sun light-icon"></i>
+          <i class="fa-regular fa-moon dark-icon"></i>
+          <span>Toggle Appearance</span>
+        </button>
+
+      </div>
+    </aside>
+
+    <!-- MAIN VIEWS PORT -->
+    <div class="main-body">
+      
+      <!-- TOP NAVIGATION BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-open-btn" class="sidebar-toggle-btn">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="global-search-container">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="global-search" placeholder="Search tasks, members, projects...">
+            <div id="search-dropdown" class="search-dropdown"></div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Notification Bell -->
+          <div class="notification-container">
+            <button id="notification-bell" class="icon-btn" title="Notifications">
+              <i class="fa-regular fa-bell"></i>
+              <span class="notification-badge" id="notification-badge" style="display: none;">0</span>
+            </button>
+            <div id="notification-dropdown" class="notification-dropdown">
+              <div class="notification-header">
+                <h3>Notifications Panel</h3>
+                <button id="mark-all-read" class="btn-text">Clear</button>
+              </div>
+              <div class="notification-list" id="notification-list">
+                <div class="notification-empty">No workspace alerts</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="topbar-user" id="topbar-user-menu">
+            <div class="user-avatar avatar-sm" id="topbar-avatar">SV</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW RENDER VIEWPORT -->
+      <main id="app-content" class="app-content">
+
+        <!-- ================= 1. ANALYTICS DASHBOARD ================= -->
+        <section id="dashboard-page" class="app-page active">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">SaaS Workspace Analytics</h1>
+              <p class="page-subtitle">Welcome back! Track active sprints, KPI counts, and workload trends</p>
+            </div>
+            <div class="quick-actions">
+              <button class="btn btn-primary" id="dash-quick-task-btn"><i class="fa-solid fa-plus"></i> Quick Task</button>
+            </div>
+          </div>
+
+          <!-- KPI METRIC CARDS -->
+          <div class="metrics-grid">
+            <div class="metric-card bg-primary-soft">
+              <div class="metric-icon"><i class="fa-solid fa-folder-open color-primary"></i></div>
+              <div class="metric-info">
+                <span class="metric-label">Active Projects</span>
+                <h3 class="metric-value" id="kpi-active-projects">0</h3>
+              </div>
+            </div>
+            <div class="metric-card bg-success-soft">
+              <div class="metric-icon"><i class="fa-regular fa-circle-check color-success"></i></div>
+              <div class="metric-info">
+                <span class="metric-label">Completed Projects</span>
+                <h3 class="metric-value" id="kpi-completed-projects">0</h3>
+              </div>
+            </div>
+            <div class="metric-card bg-warning-soft">
+              <div class="metric-icon"><i class="fa-regular fa-clock color-warning"></i></div>
+              <div class="metric-info">
+                <span class="metric-label">Pending / Review Tasks</span>
+                <h3 class="metric-value" id="kpi-pending-tasks">0</h3>
+              </div>
+            </div>
+            <div class="metric-card bg-danger-soft">
+              <div class="metric-icon"><i class="fa-solid fa-triangle-exclamation color-danger"></i></div>
+              <div class="metric-info">
+                <span class="metric-label">Overdue Items</span>
+                <h3 class="metric-value" id="kpi-overdue-tasks">0</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- CHARTJS ANALYTICS DASHBOARD GRIDS -->
+          <div class="charts-grid">
+            <!-- 1. Monthly Project Speed (Line Chart) -->
+            <div class="chart-card card-double">
+              <div class="chart-header">
+                <h3>Monthly Project Milestones</h3>
+                <span class="chart-subtitle">Line graph mapping historical sprint velocities</span>
+              </div>
+              <div class="chart-canvas-wrapper">
+                <canvas id="lineChartProjectProgress"></canvas>
+              </div>
+            </div>
+
+            <!-- 2. Tasks by Status (Pie Chart) -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3>Tasks workflow stages</h3>
+                <span class="chart-subtitle">Pie breakdown</span>
+              </div>
+              <div class="chart-canvas-wrapper">
+                <canvas id="pieChartTaskStatus"></canvas>
+              </div>
+            </div>
+
+            <!-- 3. Projects by Status (Bar Chart) -->
+            <div class="chart-card card-double">
+              <div class="chart-header">
+                <h3>Workspace Projects Stages</h3>
+                <span class="chart-subtitle">Bar breakdown of active lifecycle phases</span>
+              </div>
+              <div class="chart-canvas-wrapper">
+                <canvas id="barChartProjectStatus"></canvas>
+              </div>
+            </div>
+
+            <!-- 4. Task Priorities (Doughnut Chart) -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3>Priority Densities</h3>
+                <span class="chart-subtitle">Doughnut breakdown</span>
+              </div>
+              <div class="chart-canvas-wrapper">
+                <canvas id="donutChartTaskPriority"></canvas>
+              </div>
+            </div>
+
+            <!-- 5. Team Productivity (Horizontal Bar Chart) -->
+            <div class="chart-card card-double">
+              <div class="chart-header">
+                <h3>Developer Completion Rates</h3>
+                <span class="chart-subtitle">Active task ratios completed per assignee</span>
+              </div>
+              <div class="chart-canvas-wrapper">
+                <canvas id="barChartProductivity"></canvas>
+              </div>
+            </div>
+
+            <!-- 6. Weekly velocity (Area Chart) -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3>Weekly Completion Velocity</h3>
+                <span class="chart-subtitle">Tasks marked completed (last 7 days)</span>
+              </div>
+              <div class="chart-canvas-wrapper">
+                <canvas id="areaChartWeeklyTrend"></canvas>
+              </div>
+            </div>
+            
+            <!-- 7. Projects progress list -->
+            <div class="chart-card card-double">
+              <div class="chart-header">
+                <h3>Progress Bars of Active Workspaces</h3>
+                <span class="chart-subtitle">Completion percentage mapping</span>
+              </div>
+              <div class="projects-progress-list" id="dash-projects-progress-list">
+                <!-- Dynamically filled -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 2. KANBAN BOARD VIEW ================= -->
+        <section id="tasks-page" class="app-page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Sprints Kanban Board</h1>
+              <p class="page-subtitle">Manage backlog, track sprints, and drag cards</p>
+            </div>
+            <div class="page-actions">
+              <button id="add-project-btn" class="btn btn-secondary"><i class="fa-solid fa-folder-plus"></i> Create Project</button>
+              <button id="add-task-btn" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create Task</button>
+            </div>
+          </div>
+
+          <!-- FILTER BAR -->
+          <div class="filter-bar">
+            <div class="filter-col">
+              <i class="fa-solid fa-folder filter-icon"></i>
+              <select id="filter-project" class="form-control">
+                <option value="">All Projects</option>
+              </select>
+            </div>
+            <div class="filter-col">
+              <select id="filter-priority" class="form-control">
+                <option value="">All Priorities</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+              </select>
+            </div>
+            <div class="filter-col">
+              <select id="filter-assignee" class="form-control">
+                <option value="">All Assignees</option>
+              </select>
+            </div>
+            <div class="filter-col search-box">
+              <i class="fa-solid fa-magnifying-glass search-inner-icon"></i>
+              <input type="text" id="filter-search" placeholder="Search task name or details..." class="form-control">
+            </div>
+            <button id="reset-filters" class="btn btn-secondary btn-icon" title="Reset Filters"><i class="fa-solid fa-filter-circle-xmark"></i></button>
+          </div>
+
+          <!-- BOARD COLUMNS -->
+          <div class="kanban-board">
+            <div class="kanban-column" data-status="To Do">
+              <div class="column-header border-todo">
+                <div class="column-title">
+                  <span class="column-dot bg-todo"></span>
+                  <h3>Backlog / To Do</h3>
+                  <span class="column-count" id="count-todo">0</span>
+                </div>
+              </div>
+              <div class="column-cards-container" id="col-todo" data-status="To Do"></div>
+            </div>
+
+            <div class="kanban-column" data-status="In Progress">
+              <div class="column-header border-inprogress">
+                <div class="column-title">
+                  <span class="column-dot bg-inprogress"></span>
+                  <h3>In Progress</h3>
+                  <span class="column-count" id="count-inprogress">0</span>
+                </div>
+              </div>
+              <div class="column-cards-container" id="col-inprogress" data-status="In Progress"></div>
+            </div>
+
+            <div class="kanban-column" data-status="Review">
+              <div class="column-header border-review">
+                <div class="column-title">
+                  <span class="column-dot bg-review"></span>
+                  <h3>Peer Review</h3>
+                  <span class="column-count" id="count-review">0</span>
+                </div>
+              </div>
+              <div class="column-cards-container" id="col-review" data-status="Review"></div>
+            </div>
+
+            <div class="kanban-column" data-status="Completed">
+              <div class="column-header border-done">
+                <div class="column-title">
+                  <span class="column-dot bg-done"></span>
+                  <h3>Completed</h3>
+                  <span class="column-count" id="count-done">0</span>
+                </div>
+              </div>
+              <div class="column-cards-container" id="col-done" data-status="Completed"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 3. CALENDAR VIEW ================= -->
+        <section id="calendar-page" class="app-page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Schedules Timeline</h1>
+              <p class="page-subtitle">Organize sprint timelines and deadlines</p>
+            </div>
+            <div class="calendar-controls">
+              <div class="btn-group">
+                <button id="cal-prev-btn" class="btn btn-secondary btn-icon-only"><i class="fa-solid fa-chevron-left"></i></button>
+                <button id="cal-today-btn" class="btn btn-secondary">Today</button>
+                <button id="cal-next-btn" class="btn btn-secondary btn-icon-only"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <h2 id="calendar-month-year" class="calendar-title">July 2026</h2>
+            </div>
+          </div>
+
+          <div class="calendar-card">
+            <div class="calendar-grid-header">
+              <div>Sun</div>
+              <div>Mon</div>
+              <div>Tue</div>
+              <div>Wed</div>
+              <div>Thu</div>
+              <div>Fri</div>
+              <div>Sat</div>
+            </div>
+            <div class="calendar-grid-body" id="calendar-days"></div>
+          </div>
+
+          <!-- Agenda details -->
+          <div id="calendar-agenda" class="calendar-agenda" style="display: none;">
+            <div class="agenda-header">
+              <h3 id="agenda-date-title">Events due</h3>
+              <button id="agenda-quick-add" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus"></i> Add Event</button>
+            </div>
+            <div class="agenda-items" id="agenda-items-list"></div>
+          </div>
+        </section>
+
+        <!-- ================= 4. REPORTS PAGE ================= -->
+        <section id="reports-page" class="app-page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Workspace Reports & Export</h1>
+              <p class="page-subtitle">Sort, paginate, filter, and extract sprint data</p>
+            </div>
+            <div class="page-actions">
+              <button class="btn btn-secondary" id="export-csv-btn"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+              <button class="btn btn-secondary" id="export-json-btn"><i class="fa-solid fa-file-code"></i> Export JSON</button>
+              <button class="btn btn-secondary" id="export-pdf-btn"><i class="fa-solid fa-file-pdf"></i> Export PDF</button>
+              <button class="btn btn-secondary" id="print-report-btn"><i class="fa-solid fa-print"></i> Print</button>
+            </div>
+          </div>
+
+          <!-- REPORTS FILTER TOOLBAR -->
+          <div class="filter-bar">
+            <div class="filter-col">
+              <select id="report-filter-project" class="form-control">
+                <option value="">Filter Project</option>
+              </select>
+            </div>
+            <div class="filter-col">
+              <select id="report-filter-priority" class="form-control">
+                <option value="">Filter Priority</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="critical">Critical</option>
+              </select>
+            </div>
+            <div class="filter-col">
+              <select id="report-filter-status" class="form-control">
+                <option value="">Filter Status</option>
+                <option value="To Do">To Do</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Review">Review</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div class="filter-col search-box">
+              <input type="text" id="report-search" placeholder="Quick search..." class="form-control">
+            </div>
+          </div>
+
+          <!-- REPORTS TABLE VIEW -->
+          <div class="reports-table-card">
+            <div class="table-responsive">
+              <table class="reports-table" id="reports-data-table">
+                <thead>
+                  <tr>
+                    <th data-sort="projectId">Project <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort="title">Task Name <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort="assigneeId">Assignee <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort="status">Status <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort="priority">Priority <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort="dueDate">Due Date <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort="progress">Progress % <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort="estimatedHours">Est. Hrs <i class="fa-solid fa-sort"></i></th>
+                    <th data-sort="actualHours">Act. Hrs <i class="fa-solid fa-sort"></i></th>
+                  </tr>
+                </thead>
+                <tbody id="report-table-body">
+                  <!-- JS Injects records -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- PAGINATION -->
+            <div class="table-pagination">
+              <span id="report-pagination-info">Showing 1-10 of 100 entries</span>
+              <div class="pagination-buttons">
+                <button class="btn btn-secondary btn-sm" id="btn-page-prev"><i class="fa-solid fa-chevron-left"></i> Previous</button>
+                <button class="btn btn-secondary btn-sm" id="btn-page-next">Next <i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 5. TEAM DIRECTORY ================= -->
+        <section id="users-page" class="app-page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Workspace Directory</h1>
+              <p class="page-subtitle">Configure user credentials, departments, and roles</p>
+            </div>
+            <div class="page-actions" id="admin-user-actions" style="display: none;">
+              <button id="add-user-btn" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="filter-col search-box">
+              <input type="text" id="user-search" placeholder="Search by name, email, department..." class="form-control">
+            </div>
+          </div>
+
+          <div class="users-grid" id="users-grid"></div>
+        </section>
+
+        <!-- ================= 6. WORKSPACE SETTINGS ================= -->
+        <section id="settings-page" class="app-page">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Workspace Settings</h1>
+              <p class="page-subtitle">Adjust system configurations and profiles</p>
+            </div>
+          </div>
+
+          <div class="settings-container">
+            <!-- Profile config -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <i class="fa-regular fa-circle-user card-header-icon"></i>
+                <div>
+                  <h3>Personal Profile details</h3>
+                  <p>Save changes, set credentials, and upload avatars</p>
+                </div>
+              </div>
+              <form id="profile-settings-form" class="settings-form" enctype="multipart/form-data">
+                <div class="form-row">
+                  <div class="form-group col-6">
+                    <label for="settings-name">Full Name</label>
+                    <input type="text" id="settings-name" required>
+                  </div>
+                  <div class="form-group col-6">
+                    <label for="settings-email">Email Address</label>
+                    <input type="email" id="settings-email" required>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group col-6">
+                    <label for="settings-phone">Phone Number</label>
+                    <input type="text" id="settings-phone" placeholder="+1 (555) 0000">
+                  </div>
+                  <div class="form-group col-6">
+                    <label for="settings-avatar">Upload Profile Image</label>
+                    <input type="file" id="settings-avatar" accept="image/*">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="settings-password">Change Password</label>
+                  <input type="password" id="settings-password" placeholder="Leave blank to retain existing credentials">
+                </div>
+                <button type="submit" class="btn btn-primary">Save Profile</button>
+              </form>
+            </div>
+
+            <!-- Appearance configurations -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <i class="fa-solid fa-palette card-header-icon"></i>
+                <div>
+                  <h3>Appearance & Configurations</h3>
+                  <p>Toggle CSS themes and adjust dashboard elements</p>
+                </div>
+              </div>
+              <div class="settings-form">
+                <div class="settings-toggle-row">
+                  <div class="toggle-info">
+                    <h4>Dark High-Contrast Theme</h4>
+                    <p>Toggle dark-mode colors across this platform</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="settings-theme-toggle">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- ======================== MODALS ======================= -->
+  <!-- ======================================================= -->
+
+  <!-- 1. TASK MODAL (CREATE/EDIT) -->
+  <div id="task-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="task-modal-title">Create Sprint Task</h3>
+        <button class="modal-close-btn" data-close-modal="task-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="task-modal-form" enctype="multipart/form-data">
+        <input type="hidden" id="task-id">
+        
+        <div class="form-group">
+          <label for="task-title">Task Title *</label>
+          <input type="text" id="task-title" placeholder="Sprint item title" required>
+        </div>
+
+        <div class="form-group">
+          <label for="task-desc">Description</label>
+          <textarea id="task-desc" rows="3" placeholder="Task requirements..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="task-project">Project Associated *</label>
+            <select id="task-project" required></select>
+          </div>
+          <div class="form-group col-6">
+            <label for="task-assignee">Assignee *</label>
+            <select id="task-assignee" required></select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-4">
+            <label for="task-status">Status</label>
+            <select id="task-status">
+              <option value="To Do">To Do</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Review">Review</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div class="form-group col-4">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+          <div class="form-group col-4">
+            <label for="task-duedate">Due Date *</label>
+            <input type="date" id="task-duedate" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-4">
+            <label for="task-est">Est. Hours</label>
+            <input type="number" id="task-est" min="0" value="0">
+          </div>
+          <div class="form-group col-4">
+            <label for="task-spent">Act. Hours</label>
+            <input type="number" id="task-spent" min="0" value="0">
+          </div>
+          <div class="form-group col-4">
+            <label for="task-progress">Progress %</label>
+            <input type="number" id="task-progress" min="0" max="100" value="0">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-tags">Tags (Comma-separated)</label>
+          <input type="text" id="task-tags" placeholder="Backend, UI, Testing">
+        </div>
+
+        <div class="form-group">
+          <label for="task-attachment">Attach File</label>
+          <input type="file" id="task-attachment">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="task-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="task-save-btn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. TASK DETAIL MODAL / PAGE -->
+  <div id="task-detail-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <div class="detail-header-left">
+          <span class="badge" id="detail-project-badge">Website Redesign</span>
+          <span class="badge" id="detail-priority-badge">High</span>
+        </div>
+        <div class="detail-header-right">
+          <button id="detail-edit-btn" class="btn btn-icon btn-secondary" title="Edit Task"><i class="fa-regular fa-pen-to-square"></i></button>
+          <button id="detail-delete-btn" class="btn btn-icon btn-danger" title="Delete Task"><i class="fa-regular fa-trash-can"></i></button>
+          <button class="modal-close-btn" data-close-modal="task-detail-modal"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-left">
+          <h2 id="detail-title" class="detail-task-title">Design UI Wireframes</h2>
+          
+          <div class="detail-meta-horizontal">
+            <div class="meta-item">
+              <span class="meta-label">Assignee:</span>
+              <div class="meta-user">
+                <div class="user-avatar avatar-xs" id="detail-assignee-avatar">JD</div>
+                <span id="detail-assignee-name">John Doe</span>
+              </div>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Due Date:</span>
+              <span id="detail-duedate" class="meta-val">July 10, 2026</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Status:</span>
+              <span id="detail-status" class="badge">In Progress</span>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <h4>Description</h4>
+            <div class="detail-description" id="detail-description">No description provided.</div>
+          </div>
+
+          <div class="detail-section">
+            <h4>Tags</h4>
+            <div id="detail-tags-list" class="tags-row"></div>
+          </div>
+
+          <!-- Attachments list -->
+          <div class="detail-section">
+            <h4>Attachments</h4>
+            <div class="attachments-list" id="detail-attachments-list"></div>
+          </div>
+
+          <!-- SUBTASKS -->
+          <div class="detail-section">
+            <div class="subtask-header-row">
+              <h4>Subtasks Checklist</h4>
+              <span class="subtask-progress" id="subtask-progress-label">0/0 completed</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="subtask-progress-bar" style="width: 0%;"></div>
+            </div>
+            <div class="subtask-list" id="detail-subtask-list"></div>
+            <form id="add-subtask-form" class="add-subtask-row">
+              <input type="text" id="new-subtask-title" placeholder="Add checklist item..." required class="form-control">
+              <button type="submit" class="btn btn-secondary btn-icon-only"><i class="fa-solid fa-plus"></i></button>
+            </form>
+          </div>
+
+          <!-- COMMENTS -->
+          <div class="detail-section">
+            <h4>Discussion Thread</h4>
+            <form id="add-comment-form" class="comment-input-row">
+              <div class="user-avatar avatar-sm" id="comment-current-avatar">SV</div>
+              <div class="comment-input-wrapper">
+                <textarea id="new-comment-text" placeholder="Type a comment..." rows="2" required class="form-control"></textarea>
+                <button type="submit" class="btn btn-sm btn-primary">Post Comment</button>
+              </div>
+            </form>
+            <div class="comments-thread" id="detail-comments-thread"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR (TIME LOGS) -->
+        <aside class="detail-right">
+          <div class="detail-sidebar-card">
+            <h4>Time Logs</h4>
+            <div class="time-tracking-visual">
+              <div class="time-stat">
+                <span class="time-hours" id="time-estimate-val">0h</span>
+                <span class="time-label">Estimate</span>
+              </div>
+              <div class="time-divider"></div>
+              <div class="time-stat">
+                <span class="time-hours" id="time-spent-val">0h</span>
+                <span class="time-label">Logged</span>
+              </div>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="time-ratio-bar" style="width: 0%;"></div>
+            </div>
+            <div class="time-ratio-text" id="time-ratio-text">0% budget spent</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. PROJECT MODAL -->
+  <div id="project-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create Project</h3>
+        <button class="modal-close-btn" data-close-modal="project-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="project-modal-form" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="project-name">Project Name *</label>
+          <input type="text" id="project-name" placeholder="E.g. Mobile Client App" required>
+        </div>
+
+        <div class="form-group">
+          <label for="project-desc">Description</label>
+          <textarea id="project-desc" rows="2" placeholder="Brief outline..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="project-client">Client Name</label>
+            <input type="text" id="project-client" placeholder="Client Co.">
+          </div>
+          <div class="form-group col-6">
+            <label for="project-budget">Budget ($)</label>
+            <input type="number" id="project-budget" min="0" value="0">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="project-start">Start Date</label>
+            <input type="date" id="project-start">
+          </div>
+          <div class="form-group col-6">
+            <label for="project-end">End Date</label>
+            <input type="date" id="project-end">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="project-priority">Priority</label>
+            <select id="project-priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+          <div class="form-group col-6">
+            <label for="project-status">Status</label>
+            <select id="project-status">
+              <option value="Planning" selected>Planning</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Testing">Testing</option>
+              <option value="Completed">Completed</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="project-tags">Tags (Comma-separated)</label>
+          <input type="text" id="project-tags" placeholder="Finance, Cloud, iOS">
+        </div>
+
+        <div class="form-group">
+          <label>Assign Members</label>
+          <div class="project-members-checkboxes" id="project-members-checklist"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="project-attachment">Attachment Document</label>
+          <input type="file" id="project-attachment">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="project-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. USER MODAL -->
+  <div id="user-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="user-modal-title">Create Account</h3>
+        <button class="modal-close-btn" data-close-modal="user-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="user-modal-form">
+        <input type="hidden" id="user-id">
+
+        <div class="form-group">
+          <label for="user-name">Full Name *</label>
+          <input type="text" id="user-name" placeholder="John Doe" required>
+        </div>
+
+        <div class="form-group">
+          <label for="user-email">Email Address *</label>
+          <input type="email" id="user-email" placeholder="name@company.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="user-password" id="user-password-label">Password *</label>
+          <input type="password" id="user-password" placeholder="••••••••" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="user-role">Role</label>
+            <select id="user-role">
+              <option value="member" selected>Team Member</option>
+              <option value="manager">Project Manager</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-group col-6">
+            <label for="user-dept">Department</label>
+            <select id="user-dept">
+              <option value="Engineering" selected>Engineering</option>
+              <option value="Design">Design</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Management">Management</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="user-phone">Phone Number</label>
+            <input type="text" id="user-phone" placeholder="+1 (555) 0000">
+          </div>
+          <div class="form-group col-6">
+            <label for="user-status">Status</label>
+            <select id="user-status">
+              <option value="active" selected>Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="user-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="user-save-btn">Create User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. EVENT MODAL -->
+  <div id="event-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="event-modal-title">Schedule Calendar Event</h3>
+        <button class="modal-close-btn" data-close-modal="event-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="event-modal-form">
+        <input type="hidden" id="event-id">
+        <div class="form-group">
+          <label for="event-title">Event Title *</label>
+          <input type="text" id="event-title" placeholder="E.g. Code Review sync" required>
+        </div>
+        <div class="form-group">
+          <label for="event-desc">Description</label>
+          <textarea id="event-desc" rows="2" placeholder="Agendas..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="event-date">Date *</label>
+            <input type="date" id="event-date" required>
+          </div>
+          <div class="form-group col-6">
+            <label for="event-color">Label Color</label>
+            <input type="color" id="event-color" value="#3b82f6">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="event-delete-btn" style="display: none;">Delete</button>
+          <button type="submit" class="btn btn-primary">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- API AND CORE JS LOGICS -->
+  <script type="module" src="js/api.js"></script>
+  <script type="module" src="js/charts.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
